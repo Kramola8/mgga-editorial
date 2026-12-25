@@ -1,0 +1,39 @@
+name: Render magazine pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - editorial.json
+      - render.mjs
+      - .github/workflows/render.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mgga-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Generate validated public edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth=1 --branch main https://github.com/Kramola8/mgga-editorial.git magazine
+          cd magazine
+          node --version
+          node render.mjs editorial.json release.json
+          git add -- release.json
+          if git diff --cached --quiet; then
+            echo 'Edition unchanged'
+            exit 0
+          fi
+          git config user.name 'mgga-editorial-bot'
+          git config user.email 'mgga-editorial-bot@users.noreply.github.com'
+          git commit -m 'Render published MGGA edition'
+          git push origin HEAD:main
