@@ -1,10 +1,117 @@
 {
   "schema": 1,
-  "version": "2026-12-24T05:35:39.382Z",
+  "version": "2026-12-30T13:02:33.184Z",
   "guideVersion": null,
   "snapshot": {
-    "checkedAt": "2026-12-24T05:22:28.931Z",
+    "checkedAt": "2026-12-30T13:02:33.184Z",
     "articles": [
+      {
+        "id": "pokemon-go-new-year-2027",
+        "cat": "news",
+        "date": "2026-12-30",
+        "title": "В Pokémon GO началось новогоднее событие с тремя путями исследования",
+        "sub": "До 4 января можно пройти праздничные задания, встретить блестящих покемонов и получить дополнительные награды.",
+        "time": 2,
+        "paragraphs": [
+          "Новогоднее событие стартовало 29 декабря и продлится до 4 января 2027 года, 20:00 по местному времени. В исследовании на время доступны три пути: броски подкрученным мячом, посещение покестопов и использование ягод при ловле.",
+          "Выбирайте задания по тому, как вам удобнее играть. У каждого пути свой набор покемонов; за выполнение также дают опыт, звёздную пыль и редкие конфеты. Успейте получить награды до завершения события.",
+          "Среди праздничных противников в рейдах первой звезды — Пикачу в цилиндре, Джигглипафф с лентой и Хутхут в новогоднем наряде. Вероятность встретить блестящих Абру, Эйпома и Попплио в исследованиях повышена."
+        ],
+        "sources": [
+          {
+            "name": "Pokémon GO — официальный анонс события",
+            "url": "https://pokemongo.com/news/new-years-2027"
+          }
+        ]
+      },
+      {
+        "id": "ats-british-columbia-hells-gate",
+        "cat": "news",
+        "date": "2026-12-30",
+        "title": "В American Truck Simulator воссоздают каньон «Врата ада»",
+        "sub": "SCS Software показала участок будущего дополнения British Columbia с подвесным мостом и Трансканадским шоссе.",
+        "time": 2,
+        "paragraphs": [
+          "29 декабря команда SCS Software представила новый фрагмент карты будущего дополнения British Columbia. На реке Фрейзер разработчики воспроизводят знаменитое ущелье «Врата ада» (Hell’s Gate).",
+          "Игроки смогут проехать по Трансканадскому шоссе вдоль каньона. В модель местности включены подвесной мост, канатная дорога и смотровая площадка, где можно остановиться и рассмотреть окрестности.",
+          "Это дополнение особенно заинтересует тех, кто предпочитает живописные маршруты и горные дороги. Точную дату выхода в этом анонсе не назвали."
+        ],
+        "sources": [
+          {
+            "name": "SCS Software — анонс в Steam",
+            "url": "https://store.steampowered.com/news/group/4036972/view/759583093144160595"
+          },
+          {
+            "name": "SCS Software — официальный блог",
+            "url": "https://blog.scssoft.com/2026/12/?m=1"
+          }
+        ]
+      },
+      {
+        "id": "stranger-than-heaven-15m-wishlists",
+        "cat": "news",
+        "date": "2026-12-30",
+        "title": "STRANGER THAN HEAVEN набрала более 1,5 млн добавлений в списки желаемого",
+        "sub": "Новый проект RGG Studio установил рекорд студии по интересу игроков до релиза.",
+        "time": 2,
+        "paragraphs": [
+          "29 декабря RGG Studio сообщила, что STRANGER THAN HEAVEN добавили в списки желаемого более 1,5 млн раз на разных платформах. По словам разработчиков, это лучший результат студии для игры до её выхода. Речь идёт об интересе аудитории, а не о количестве проданных копий.",
+          "История охватывает пять десятилетий и пять японских городов. Главному герою предстоит не только сражаться, но и добиваться успеха в мире сценических выступлений.",
+          "SEGA объявила релиз на 15 января 2027 года на ПК, PS5 и Xbox Series X|S. В карточке Steam для отдельных регионов отображается 14 января, поэтому советуем сверить время разблокировки в своём магазине."
+        ],
+        "sources": [
+          {
+            "name": "RGG Studio — новости на официальной странице Steam",
+            "url": "https://store.steampowered.com/app/4260840/STRANGER_THAN_HEAVEN/"
+          },
+          {
+            "name": "SEGA — дата выхода и платформы",
+            "url": "https://www.sega.co.jp/en/release/260608_3.html"
+          }
+        ]
+      },
+      {
+        "id": "inazuma-eleven-re-release-delay",
+        "cat": "news",
+        "date": "2026-12-30",
+        "title": "LEVEL5 отложила выпуск Inazuma Eleven RE на неопределённый срок",
+        "sub": "Ремейк футбольной RPG не выйдет в запланированный ранее срок: разработчики пересматривают дизайн и функции игры.",
+        "time": 2,
+        "paragraphs": [
+          "23 декабря LEVEL5 объявила о переносе Inazuma Eleven RE, изначально запланированной на 2026 год. Новое окно релиза пока не определено.",
+          "Студия пересматривает отдельные элементы дизайна и возможные изменения игровых функций. Обновлённую дату обещают сообщить после её утверждения.",
+          "На официальном сайте указаны Nintendo Switch 2, Nintendo Switch, PlayStation 5 и Steam. Игрокам, ожидающим релиз, стоит следить за следующими объявлениями разработчиков."
+        ],
+        "sources": [
+          {
+            "name": "LEVEL5 — официальное уведомление о переносе",
+            "url": "https://www.level5.co.jp/news/20261223_02/en/"
+          },
+          {
+            "name": "Inazuma Eleven RE — официальный сайт игры",
+            "url": "https://www.inazuma.jp/re/"
+          }
+        ]
+      },
+      {
+        "id": "danganronpa-2x2-character-trailer",
+        "cat": "news",
+        "date": "2026-12-30",
+        "title": "Spike Chunsoft показала новый трейлер персонажей Danganronpa 2x2",
+        "sub": "Знакомство с героями детективной игры перед январским релизом.",
+        "time": 2,
+        "paragraphs": [
+          "22 декабря Spike Chunsoft выпустила ролик, знакомящий с персонажами Danganronpa 2x2. Его можно посмотреть на странице официального анонса.",
+          "Разработчики подтвердили, что игра выйдет 14 января 2027 года в Северной Америке и Европе. Релиз запланирован на Nintendo Switch 2, Nintendo Switch, PS5, Xbox Series X|S и ПК в Steam и Epic Games Store.",
+          "Цифровые стандартное и расширенное издания доступны для предварительного заказа. Если планируете покупку, сверяйте доступность версии в своём региональном магазине."
+        ],
+        "sources": [
+          {
+            "name": "Spike Chunsoft — трейлер и дата релиза",
+            "url": "https://www.spike-chunsoft.com/news/danganronpa-2x2-new-character-trailer-released/"
+          }
+        ]
+      },
       {
         "id": "silksong-steelslayer-2027",
         "cat": "news",
@@ -472,26 +579,16 @@
     ],
     "releases": [
       {
-        "id": "summits-wrong",
-        "title": "Summit's Wrong",
-        "date": "2026-12-24",
+        "id": "armatus-2027",
+        "title": "Armatus",
+        "date": "2027-01-07",
         "platforms": [
-          "PC"
+          "PC",
+          "PS5"
         ],
-        "genre": "Кооперативное приключение",
-        "sourceName": "Календарь Steam",
-        "url": "https://store.steampowered.com/explore/upcoming/"
-      },
-      {
-        "id": "lumi-cat",
-        "title": "Lumi: A Cat in the Mist",
-        "date": "2026-12-25",
-        "platforms": [
-          "PC"
-        ],
-        "genre": "Исследование · приключение",
-        "sourceName": "Календарь Steam",
-        "url": "https://store.steampowered.com/explore/upcoming/"
+        "genre": "Шутер от третьего лица · рогалик",
+        "sourceName": "Steam · релиз на ПК",
+        "url": "https://store.steampowered.com/app/3660710/Armatus/"
       },
       {
         "id": "remnants-rlyeh",
@@ -501,19 +598,36 @@
           "PC"
         ],
         "genre": "Хоррор · приключение",
-        "sourceName": "Steam · анонс издателя",
-        "url": "https://store.steampowered.com/news/group/33265723/view/714544468141801998"
+        "sourceName": "Steam — страница игры",
+        "url": "https://store.steampowered.com/app/1794000/Remnants_of_Rlyeh/"
+      },
+      {
+        "id": "danganronpa-2x2",
+        "title": "Danganronpa 2x2",
+        "date": "2027-01-14",
+        "platforms": [
+          "PC",
+          "PS5",
+          "Xbox",
+          "Switch",
+          "Switch 2"
+        ],
+        "genre": "Детектив · приключение",
+        "sourceName": "Spike Chunsoft — дата выхода",
+        "url": "https://www.spike-chunsoft.com/news/danganronpa-2x2-new-character-trailer-released/"
       },
       {
         "id": "stranger-than-heaven",
         "title": "STRANGER THAN HEAVEN",
-        "date": "2027-01-14",
+        "date": "2027-01-15",
         "platforms": [
-          "PC"
+          "PC",
+          "PS5",
+          "Xbox"
         ],
-        "genre": "Action RPG",
-        "sourceName": "Steam",
-        "url": "https://store.steampowered.com/app/4260840/STRANGER_THAN_HEAVEN/"
+        "genre": "Приключенческий экшен",
+        "sourceName": "SEGA — дата выхода",
+        "url": "https://www.sega.co.jp/en/release/260608_3.html"
       },
       {
         "id": "fate-extra-record",
@@ -539,6 +653,16 @@
       }
     ],
     "offers": [
+      {
+        "id": "the-survivalists-2026-12-30",
+        "title": "The Survivalists",
+        "type": "giveaway",
+        "platform": "PC · Epic Games Store",
+        "description": "Базовая версия игры о выживании на островах с кооперативом до четырёх игроков. Бесплатное получение до 30 декабря, 19:00 по Москве. Доступность зависит от региона и аккаунта.",
+        "end": "2026-12-30T16:00:00Z",
+        "sourceName": "Epic Games Store",
+        "url": "https://store.epicgames.com/en-US/p/the-survivalists-a43bfc"
+      },
       {
         "id": "fortune-seller-2026-12-24",
         "title": "Fortune Seller",
