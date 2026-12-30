@@ -3513,7 +3513,9 @@ function freePage(){
   const para=xs=>(xs||[]).map(p=>'<p>'+safe(p)+'</p>').join("");
   const list=(xs,tag)=>(xs?.length?'<'+tag+'>'+xs.map(x=>'<li>'+safe(x)+'</li>').join("")+'</'+tag+'>':"");
   const table=t=>t?'<div class="guide-table-wrap"><table class="guide-table"><thead><tr>'+t.headers.map(x=>'<th scope="col">'+safe(x)+'</th>').join("")+'</tr></thead><tbody>'+t.rows.map(r=>'<tr>'+r.map(c=>'<td>'+safe(c)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':"";
-  return guideFreshness(item)+'<p>'+safe(item.intro)+'</p><nav class="guide-toc" aria-label="Содержание гайда"><strong>Содержание</strong><ul>'+item.sections.map((s,i)=>'<li><a href="#guide-'+(i+1)+'">'+safe(s.title)+'</a></li>').join("")+'</ul></nav>'+item.sections.map((s,i)=>'<section class="guide-section"><h2 id="guide-'+(i+1)+'">'+safe(s.title)+'</h2>'+para(s.paragraphs)+list(s.steps,"ol")+list(s.list,"ul")+table(s.table)+'</section>').join("");
+  const m=item.maintenance;
+  const temporary=m?.kind==="temporary"?'<aside class="source-box guide-freshness" aria-label="Срок события"><strong>Временное событие</strong><p>Указанный срок: '+safe(fmtTime.format(new Date(m.expiresAt)))+' мск. Проверка: '+safe(dateText(m.checkedAt))+'</p>'+(m.status==="needs_review"?'<p>Актуальность требует повторной проверки.</p>':"")+(m.note?'<p>'+safe(m.note)+'</p>':"")+(m.source?'<p><a href="'+safeLink(m.source.url)+'" target="_blank" rel="noopener noreferrer">'+safe(m.source.name)+'</a></p>':"")+'</aside>':"";
+  return temporary+guideFreshness(item)+'<p>'+safe(item.intro)+'</p><nav class="guide-toc" aria-label="Содержание гайда"><strong>Содержание</strong><ul>'+item.sections.map((s,i)=>'<li><a href="#guide-'+(i+1)+'">'+safe(s.title)+'</a></li>').join("")+'</ul></nav>'+item.sections.map((s,i)=>'<section class="guide-section"><h2 id="guide-'+(i+1)+'">'+safe(s.title)+'</h2>'+para(s.paragraphs)+list(s.steps,"ol")+list(s.list,"ul")+table(s.table)+'</section>').join("");
  }
  for(const item of searchGuides){
   articles.push({...item,img:undefined,body:guideBody(item)});
@@ -3654,9 +3656,17 @@ function freePage(){
   articles.push({...item,img:undefined,body:item.paragraphs.map(p=>'<p>'+safe(p)+'</p>').join("")});
  }
  for(const item of editorial.articles||[]){
-  if(articles.some(a=>a.id===item.id))continue;
-  // Treat all editorial data as text. Only the authored, checked-in base articles contain HTML.
-  articles.push({...item,img:undefined,body:item.paragraphs.map(p=>'<p>'+safe(p)+'</p>').join("")});
+  if(articles.some(a=>a.id===item.id)){
+   if(item.cat==="guides")throw Error("New guide ID collides with existing article "+item.id);
+   continue;
+  }
+  // Editorial fields are untrusted text; reuse the escaping structured guide renderer.
+  if(item.cat==="guides"){
+   const m=item.maintenance;
+   const freshness=m.kind==="patch"?{status:m.status,contentPatch:m.contentPatch,observedPatch:m.observedPatch,checkedAt:m.checkedAt,note:m.note,source:m.source}:null;
+   const a={...item,img:undefined,modifiedAt:m.modifiedAt,freshness};
+   articles.push({...a,body:guideBody(a)});
+  }else articles.push({...item,img:undefined,body:item.paragraphs.map(p=>'<p>'+safe(p)+'</p>').join("")});
  }
  // Catalog is derived from already published material and refreshed with every editorial revision.
  const groupedGames=GAME_TOPICS.map(g=>({...g,items:[]})),gameMap=new Map(groupedGames.map(g=>[g.id,g]));
@@ -3782,7 +3792,7 @@ function valid(s){
  const uniq=xs=>new Set(xs.map(x=>x?.id)).size===xs.length;
  if(![s.articles,s.releases,s.offers].every(uniq))return false;
  const source=x=>exactFields(x,['name','url'])&&text(x.name,120)&&url(x.url);
- return s.articles.every(a=>exactFields(a,['id','cat','date','title','sub','time','paragraphs','sources'])&&id(a.id)&&['news','reviews','lists'].includes(a.cat)&&dt(a.date)&&text(a.title,180)&&text(a.sub,400)&&Number.isInteger(a.time)&&a.time>=1&&a.time<=30&&Array.isArray(a.paragraphs)&&a.paragraphs.length>=1&&a.paragraphs.length<=14&&a.paragraphs.every(p=>text(p,1800))&&Array.isArray(a.sources)&&a.sources.length>=1&&a.sources.length<=6&&a.sources.every(source))&&
+ return s.articles.every(a=>a?.cat==="guides"?editorialGuideValid(a):exactFields(a,['id','cat','date','title','sub','time','paragraphs','sources'])&&id(a.id)&&['news','reviews','lists'].includes(a.cat)&&dt(a.date)&&text(a.title,180)&&text(a.sub,400)&&Number.isInteger(a.time)&&a.time>=1&&a.time<=30&&Array.isArray(a.paragraphs)&&a.paragraphs.length>=1&&a.paragraphs.length<=14&&a.paragraphs.every(p=>text(p,1800))&&Array.isArray(a.sources)&&a.sources.length>=1&&a.sources.length<=6&&a.sources.every(source))&&
  s.releases.every(r=>exactFields(r,['id','title','date','platforms','genre','sourceName','url'])&&id(r.id)&&text(r.title,140)&&dt(r.date)&&Array.isArray(r.platforms)&&r.platforms.length>=1&&r.platforms.length<=6&&r.platforms.every(p=>['PC','PS5','Xbox','Switch','Mobile','PS4'].includes(p))&&text(r.genre,100)&&text(r.sourceName,120)&&url(r.url))&&
  s.offers.every(o=>exactFields(o,['id','title','type','platform','description','end','sourceName','url'])&&id(o.id)&&text(o.title,140)&&['giveaway','demo','f2p'].includes(o.type)&&text(o.platform,120)&&text(o.description,500)&& (o.type==='giveaway'?ts(o.end):o.end===null)&&text(o.sourceName,120)&&url(o.url));
 }
@@ -3805,6 +3815,29 @@ function guideArticleValid(a,meta){
 }
 
 const fail=m=>{throw Error(m)};
+// Dynamic guides are stored in snapshot.articles, not the 14 fixed legacy guides.
+ // This keeps the feed and release envelope compatible with existing hosting sync.
+function editorialGuideValid(a){
+ if(!exactFields(a,['id','cat','date','title','sub','time','intro','sections','sources','maintenance'])||
+  a.cat!=="guides"||!id(a.id)||!dt(a.date)||!text(a.title,180)||!text(a.sub,400)||
+  !Number.isInteger(a.time)||a.time<1||a.time>30||!text(a.intro,2000)||
+  !Array.isArray(a.sections)||a.sections.length<3||a.sections.length>12||
+  !a.sections.every(guideSectionValid)||!a.sections.some(s=>s.steps||s.list||s.table)||
+  !Array.isArray(a.sources)||a.sources.length<1||a.sources.length>8||!a.sources.every(guideSourceValid))return false;
+ const m=a.maintenance;
+ if(!exactFields(m,['kind','game','contentPatch','observedPatch','status','checkedAt','modifiedAt','expiresAt','note','source'])||
+  !['evergreen','patch','temporary'].includes(m.kind)||
+  !(m.game===null||gameTopicIds.has(m.game)&&titleGames(a.title).some(g=>g.id===m.game))||
+  !['checked','updated','needs_review'].includes(m.status)||!ts(m.checkedAt)||
+  !(m.modifiedAt===null||ts(m.modifiedAt)&&Date.parse(m.modifiedAt)<=Date.parse(m.checkedAt))||
+  !(m.note===null||text(m.note,900))||!(m.source===null||guideSourceValid(m.source))||
+  (m.status==="updated"&&m.modifiedAt===null)||(m.status==="needs_review"&&(!m.note||!m.source)))return false;
+ if(m.kind==="evergreen")return m.contentPatch===null&&m.observedPatch===null&&m.expiresAt===null;
+ if(m.game===null||!text(m.contentPatch,120)||!text(m.observedPatch,120))return false;
+ if(m.kind==="patch")return m.expiresAt===null&&(m.status==="needs_review"?m.observedPatch!==m.contentPatch:m.observedPatch===m.contentPatch);
+ return ts(m.expiresAt);
+}
+
 function validateFeed(p){
  if(!exactFields(p,["schema","version","guideVersion","snapshot","guides"])||p.schema!==1||!ts(p.version)||!(p.guideVersion===null||ts(p.guideVersion))||!valid(p.snapshot)||!Array.isArray(p.guides)||p.guides.length!==MANAGED_GUIDES.length)fail("Invalid editorial feed");
  const unique=new Set();
