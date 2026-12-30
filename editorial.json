@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2026-12-30T13:02:33.184Z",
+  "version": "2026-12-30T13:04:03.056Z",
   "guideVersion": null,
   "snapshot": {
-    "checkedAt": "2026-12-30T13:02:33.184Z",
+    "checkedAt": "2026-12-30T13:04:03.056Z",
     "articles": [
       {
         "id": "pokemon-go-new-year-2027",
@@ -609,8 +609,7 @@
           "PC",
           "PS5",
           "Xbox",
-          "Switch",
-          "Switch 2"
+          "Switch"
         ],
         "genre": "Детектив · приключение",
         "sourceName": "Spike Chunsoft — дата выхода",
