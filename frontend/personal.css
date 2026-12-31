@@ -1,0 +1,21 @@
+/* MGGA_CALENDAR_PERSONAL_V1_BEGIN */
+.mgga-calendar-filters{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:20px 0}
+.mgga-filter-label{display:grid;gap:6px;min-width:140px;flex:0 1 auto}
+.mgga-filter-label select{max-width:100%;min-height:42px}
+.mgga-calendar-filters .button{min-height:42px}
+.mgga-calendar-row[hidden],.mgga-calendar-month[hidden],.mgga-calendar-empty[hidden]{display:none!important}
+.mgga-calendar-row{align-items:start}
+.mgga-calendar-row h2{margin:4px 0;font-size:clamp(1.02rem,2vw,1.25rem)}
+.mgga-calendar-row .meta{display:flex;flex-wrap:wrap;gap:8px}
+.mgga-calendar-row p{margin-bottom:6px;overflow-wrap:anywhere}
+.mgga-calendar-row .button{width:max-content;max-width:100%;white-space:normal}
+.mgga-feed-tag{color:var(--accent,#dcfb55);font-weight:700}
+.mgga-feed-row .topic-nav{margin-top:8px;margin-bottom:0}
+.mgga-feed-row h3{overflow-wrap:anywhere}
+.mgga-feed-events{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.mgga-feed-event{border:1px solid var(--line,#353a36);padding:14px;border-radius:12px}
+.mgga-feed-event h3{margin:8px 0;font-size:1rem;overflow-wrap:anywhere}
+.mgga-personal-events{margin-top:20px}
+#mgga-personal-home>.button,#mgga-personal-feed>.button{margin-top:12px}
+@media(max-width:600px){.mgga-calendar-filters{gap:8px}.mgga-filter-label{flex:1 1 140px;min-width:0}.mgga-calendar-filters .button{flex:1 1 100%}.mgga-calendar-row{display:grid!important;grid-template-columns:62px minmax(0,1fr);gap:10px}.mgga-calendar-row .button{grid-column:2;justify-self:start}.mgga-calendar-row[hidden]{display:none!important}.mgga-feed-row .meta{flex-wrap:wrap}}
+/* MGGA_CALENDAR_PERSONAL_V1_END */
