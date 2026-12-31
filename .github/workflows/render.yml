@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - editorial.json
+      - calendar.json
       - render.mjs
       - .github/workflows/render.yml
   workflow_dispatch:
