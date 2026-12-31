@@ -6,8 +6,13 @@ on:
       - editorial.json
       - calendar.json
       - render.mjs
+      - publish-queue.mjs
+      - 'news-inbox/**'
       - .github/workflows/render.yml
   workflow_dispatch:
+  schedule:
+    # 08:45, 14:45, 20:45 Moscow time; retry pending publication on GitHub itself.
+    - cron: '45 5,11,17 * * *'
 permissions:
   contents: write
 concurrency:
@@ -16,25 +21,40 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Generate validated public edition
+      - name: Merge checked news and generate validated public edition
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           gh auth setup-git
-          git clone --depth=1 --branch main https://github.com/Kramola8/mgga-editorial.git magazine
-          cd magazine
-          node --version
-          node render.mjs editorial.json release.json
-          git add -- release.json
-          if git diff --cached --quiet; then
-            echo 'Edition unchanged'
-            exit 0
-          fi
-          git config user.name 'mgga-editorial-bot'
-          git config user.email 'mgga-editorial-bot@users.noreply.github.com'
-          git commit -m 'Render published MGGA edition'
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            rm -rf magazine
+            git clone --depth=1 --branch main https://github.com/Kramola8/mgga-editorial.git magazine
+            (
+              cd magazine
+              node --version
+              node publish-queue.mjs
+              git add -- editorial.json release.json
+              if [ -d news-inbox ]; then
+                git add -A -- news-inbox
+              fi
+              if git diff --cached --quiet; then
+                echo 'Edition unchanged; no pending validated news'
+                exit 0
+              fi
+              git config user.name 'mgga-editorial-bot'
+              git config user.email 'mgga-editorial-bot@users.noreply.github.com'
+              git commit -m 'Render published MGGA edition'
+            )
+            if (cd magazine && git push origin HEAD:main); then
+              echo 'Edition commit confirmed'
+              exit 0
+            fi
+            echo "::warning::Push rejected or failed, attempt $attempt of 3; will retry from fresh main"
+            sleep $((attempt * 5))
+          done
+          echo '::error::Unable to publish after three push attempts; queue remains on remote'
+          exit 1
