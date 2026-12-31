@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-12-31T09:27:27Z",
+  "version": "2026-12-31T10:29:00Z",
   "guideVersion": "2026-12-31T09:27:27Z",
   "snapshot": {
     "checkedAt": "2026-12-31T07:50:32Z",
@@ -1882,6 +1882,18 @@
         "genre": "Сюжетный шутер",
         "sourceName": "Steam",
         "url": "https://store.steampowered.com/app/2590240/METRO_2039/"
+      },
+      {
+        "id": "mega-man-dual-override",
+        "title": "Mega Man: Dual Override",
+        "date": "2027-04-23",
+        "platforms": [
+          "PS5",
+          "PS4"
+        ],
+        "genre": "Экшен · платформер",
+        "sourceName": "PlayStation Blog — Capcom",
+        "url": "https://blog.playstation.com/2026/12/16/mega-man-dual-override-launches-april-23-on-ps5-ps4/"
       }
     ],
     "offers": [
