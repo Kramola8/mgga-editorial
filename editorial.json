@@ -1,10 +1,29 @@
 {
   "schema": 1,
-  "version": "2026-12-31T18:27:32.514Z",
+  "version": "2026-12-31T18:56:50.642Z",
   "guideVersion": "2026-12-31T09:27:27Z",
   "snapshot": {
-    "checkedAt": "2026-12-31T18:27:32.514Z",
+    "checkedAt": "2026-12-31T18:56:50.642Z",
     "articles": [
+      {
+        "id": "ps-plus-january-2027-monthly-games",
+        "cat": "news",
+        "date": "2026-12-31",
+        "title": "Sony объявила январские игры PlayStation Plus",
+        "sub": "Четыре игры можно добавить в библиотеку с 5 января по 1 февраля.",
+        "time": 2,
+        "paragraphs": [
+          "30 декабря Sony представила январскую подборку для всех уровней PlayStation Plus. На PS5 будут доступны Ghost of Yōtei Legends и Party Animals, а Kena: Bridge of Spirits и Tails of Iron 2: Whiskers of Winter предложат также владельцам PS4.",
+          "Для совместной игры стоит обратить внимание на Party Animals и Ghost of Yōtei Legends. Последняя распространяется в подписке как самостоятельная многопользовательская игра без основной Ghost of Yōtei. Kena подойдёт любителям сюжетных приключений, а Tails of Iron 2 — поклонникам сложных сражений.",
+          "Декабрьскую подборку можно добавить до 4 января включительно. Январские игры доступны с 5 января по 1 февраля; состав зависит от региона аккаунта."
+        ],
+        "sources": [
+          {
+            "name": "PlayStation.Blog",
+            "url": "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/"
+          }
+        ]
+      },
       {
         "id": "marvel-rivals-new-year-2027",
         "cat": "news",
