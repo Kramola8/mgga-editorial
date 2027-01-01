@@ -37,7 +37,7 @@ jobs:
               cd magazine
               node --version
               node publish-queue.mjs
-              git add -- editorial.json release.json
+              git add -- editorial.json release.json news-index.json
               if [ -d news-inbox ]; then
                 git add -A -- news-inbox
               fi
