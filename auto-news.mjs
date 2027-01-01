@@ -24,6 +24,8 @@ const exactSteamId = u => {
     const newsGroup=p.hostname==='store.steampowered.com'&&p.pathname.match(/^\/news\/group\/(\d+)\/view\/(\d+)\/?$/);
     if(store||community)return {app:(store||community)[1],gid:(store||community)[2]};
     if(group||newsGroup)return {app:null,gid:(group||newsGroup)[2]};
+    const legacy=['steamstore-a.akamaihd.net','store.steampowered.com'].includes(p.hostname)&&p.pathname.match(/^\/news\/externalpost\/steam_community_announcements\/(\d+)\/?$/);
+    if(legacy)return {app:null,gid:legacy[1],legacy:true};
     return null;
   } catch { return null; }
 };
@@ -54,14 +56,14 @@ function bulletin(app, game, item, now) {
   if(!vm)return null;
   const version=vm[1];
   const source=exactSteamId(item.url);
-  if(!source||(source.app!==null&&source.app!==String(app)))return null;
+  if(!source||(source.app!==null&&source.app!==String(app))||(source.legacy&&source.gid!==String(item.gid)))return null;
   const timestamp=new Date(item.date*1000);
   if(!Number.isFinite(+timestamp)||+timestamp>+now||+now-+timestamp>72*3600*1000)return null;
   const contents=item.contents.replace(/<[^>]*>/g,' ').replace(/\[[^\]]{1,200}\]/g,' ').replace(/https?:\/\/\S+/g,' ');
   if(contents.length<80 || !/\b(fix(?:ed|es)?|resolved|improved|adjusted|added|changed|updated|removed)\b/i.test(contents))return null;
   const found=topics.filter(([r])=>r.test(contents)).map(([,label])=>label);
   if(found.length===0)return null;
-  const canonical=source.app===null?item.url:'https://store.steampowered.com/news/app/'+app+'/view/'+source.gid;
+  const canonical=source.app===null&&!source.legacy?item.url:'https://store.steampowered.com/news/app/'+app+'/view/'+source.gid;
   const kind=/\bhotfix\b/i.test(t)?'Hotfix':'Патч';
   return {id:'steam-patch-'+app+'-'+source.gid,cat:'news',date:date(timestamp),
     title:game+': '+kind+' '+version+' — официальные заметки',
@@ -107,6 +109,7 @@ function selfTest(){
   assert(a && a.date==='2027-01-01' && a.title.includes('1.2.3') && a.paragraphs.length===3);
   assert(duplicate(a,[{id:'other',cat:'news',title:'Новости Dota 2',sources:[sample.url]}]));
   assert(bulletin(570,'Dota 2',{...sample,url:'https://steamcommunity.com/gid/103582791432250184/announcements/detail/661629802033188442'},now));
+  assert(bulletin(570,'Dota 2',{...sample,url:'https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/661629802033188442'},now));
   assert(duplicate(a,[{id:'other',cat:'news',title:'Dota 2 получила обновление 1.2.3',sources:[]}]));
   for(const override of [{is_external_url:true,url:'https://example.com/news'},{title:'Preview Patch 1.2.3'},{title:'Patch notes'},{date:sample.date-4*86400},{contents:'Not enough information'}])assert.equal(bulletin(570,'Dota 2',{...sample,...override},now),null);
   console.log('Steam bulletin self-test passed (synthetic fixtures only)');
@@ -134,6 +137,10 @@ else{
     if(!good)throw Error('All official Steam feeds failed; no publication attempted');
     const chosen=candidates.filter(a=>a.title.length<=180&&!duplicate(a,articles)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))[0];
     if(chosen){
+      // Independently verify that the public event link responds before committing.
+      const page=await fetch(chosen.sources[0].url,{signal:AbortSignal.timeout(15000),redirect:'follow'});
+      if(!page.ok||new URL(page.url).hostname!=='store.steampowered.com')throw Error('Official event link could not be confirmed: HTTP '+page.status);
+      await page.body?.cancel();
       fs.mkdirSync(dir,{recursive:true});
       fs.writeFileSync(dir+'/'+chosen.id+'.json',JSON.stringify(chosen,null,2)+'\n',{flag:'wx'});
       console.log('Fallback queued:',chosen.id,chosen.sources[0].url);
