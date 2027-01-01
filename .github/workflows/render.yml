@@ -27,7 +27,7 @@ jobs:
       - name: Merge checked news and generate validated public edition
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_NEWS_FALLBACK: ${{ github.event_name != 'push' || contains(github.event.head_commit.modified, '.github/workflows/render.yml') }}
+          RUN_NEWS_FALLBACK: 'true'  # temporary live validation; restored to scheduled-only after test
         shell: bash
         run: |
           set -euo pipefail
