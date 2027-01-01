@@ -20,7 +20,11 @@ const exactSteamId = u => {
     if(p.protocol!=='https:'||p.username||p.password||p.port) return null;
     const store=p.hostname==='store.steampowered.com'&&p.pathname.match(/^\/news\/app\/(\d+)\/view\/(\d+)\/?$/);
     const community=p.hostname==='steamcommunity.com'&&p.pathname.match(/^\/games\/(\d+)\/announcements\/detail\/(\d+)\/?$/);
-    return store||community?{app:(store||community)[1],gid:(store||community)[2]}:null;
+    const group=p.hostname==='steamcommunity.com'&&p.pathname.match(/^\/gid\/(\d+)\/announcements\/detail\/(\d+)\/?$/);
+    const newsGroup=p.hostname==='store.steampowered.com'&&p.pathname.match(/^\/news\/group\/(\d+)\/view\/(\d+)\/?$/);
+    if(store||community)return {app:(store||community)[1],gid:(store||community)[2]};
+    if(group||newsGroup)return {app:null,gid:(group||newsGroup)[2]};
+    return null;
   } catch { return null; }
 };
 const topics = [
@@ -50,14 +54,14 @@ function bulletin(app, game, item, now) {
   if(!vm)return null;
   const version=vm[1];
   const source=exactSteamId(item.url);
-  if(!source||source.app!==String(app))return null;
+  if(!source||(source.app!==null&&source.app!==String(app)))return null;
   const timestamp=new Date(item.date*1000);
   if(!Number.isFinite(+timestamp)||+timestamp>+now||+now-+timestamp>72*3600*1000)return null;
   const contents=item.contents.replace(/<[^>]*>/g,' ').replace(/\[[^\]]{1,200}\]/g,' ').replace(/https?:\/\/\S+/g,' ');
   if(contents.length<80 || !/\b(fix(?:ed|es)?|resolved|improved|adjusted|added|changed|updated|removed)\b/i.test(contents))return null;
   const found=topics.filter(([r])=>r.test(contents)).map(([,label])=>label);
   if(found.length===0)return null;
-  const canonical='https://store.steampowered.com/news/app/'+app+'/view/'+source.gid;
+  const canonical=source.app===null?item.url:'https://store.steampowered.com/news/app/'+app+'/view/'+source.gid;
   const kind=/\bhotfix\b/i.test(t)?'Hotfix':'Патч';
   return {id:'steam-patch-'+app+'-'+source.gid,cat:'news',date:date(timestamp),
     title:game+': '+kind+' '+version+' — официальные заметки',
@@ -75,7 +79,7 @@ function duplicate(a, articles) {
   return articles.some(b=>b.id===a.id||norm(b.title)===norm(a.title)||
     (b.cat==='news'&&(b.sources??[]).some(s=>{
       const x=exactSteamId(typeof s==='string'?s:s.url);
-      return x&&x.app===sid.app&&x.gid===sid.gid;
+      return x&&x.gid===sid.gid&&(x.app===sid.app||x.app===null||sid.app===null);
     }))||
     (b.cat==='news'&&v&&norm(b.title).includes(norm(game))&&
       new RegExp('(?:^|[^0-9.])'+v.replaceAll('.','\\.')+'(?:$|[^0-9.a-z])','i').test(b.title)));
@@ -91,7 +95,8 @@ async function readApp(app,game,now){
   if(Number(payload?.appid)!==app||!Array.isArray(payload.newsitems))throw Error('Unexpected Steam response');
   const list=payload.newsitems.map(i=>bulletin(app,game,i,now)).filter(Boolean);
   const fresh=payload.newsitems.filter(i=>Number.isInteger(i.date)&&now-i.date*1000>=0&&now-i.date*1000<=72*3600*1000);
-  console.log('Steam app',app,'items',payload.newsitems.length,'fresh',fresh.length,'official',fresh.filter(i=>i.feedname==='steam_community_announcements').length,'direct',fresh.filter(i=>exactSteamId(i.url)?.app===String(app)).length,'eligible',list.length);
+  console.log('Steam app',app,'items',payload.newsitems.length,'fresh',fresh.length,'official',fresh.filter(i=>i.feedname==='steam_community_announcements').length,'direct',fresh.filter(i=>exactSteamId(i.url)).length,'eligible',list.length);
+  if(fresh.length && list.length===0) console.log('Fresh official source URL shapes:',fresh.map(i=>{try{const u=new URL(i.url);return u.protocol+'//'+u.hostname+u.pathname.replace(/\d+/g,'{id}')}catch{return 'invalid'}}).join(', '));
   return list;
 }
 function selfTest(){
@@ -101,6 +106,7 @@ function selfTest(){
   assert(bulletin(570,'Dota 2',{...sample,title:'1.2.3 Hotfix'},now));
   assert(a && a.date==='2027-01-01' && a.title.includes('1.2.3') && a.paragraphs.length===3);
   assert(duplicate(a,[{id:'other',cat:'news',title:'Новости Dota 2',sources:[sample.url]}]));
+  assert(bulletin(570,'Dota 2',{...sample,url:'https://steamcommunity.com/gid/103582791432250184/announcements/detail/661629802033188442'},now));
   assert(duplicate(a,[{id:'other',cat:'news',title:'Dota 2 получила обновление 1.2.3',sources:[]}]));
   for(const override of [{is_external_url:true,url:'https://example.com/news'},{title:'Preview Patch 1.2.3'},{title:'Patch notes'},{date:sample.date-4*86400},{contents:'Not enough information'}])assert.equal(bulletin(570,'Dota 2',{...sample,...override},now),null);
   console.log('Steam bulletin self-test passed (synthetic fixtures only)');
