@@ -135,15 +135,22 @@ else{
       }));
     }
     if(!good)throw Error('All official Steam feeds failed; no publication attempted');
-    const chosen=candidates.filter(a=>a.title.length<=180&&!duplicate(a,articles)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))[0];
-    if(chosen){
-      // Independently verify that the public event link responds before committing.
-      const page=await fetch(chosen.sources[0].url,{signal:AbortSignal.timeout(15000),redirect:'follow'});
-      if(!page.ok||new URL(page.url).hostname!=='store.steampowered.com')throw Error('Official event link could not be confirmed: HTTP '+page.status);
-      await page.body?.cancel();
-      fs.mkdirSync(dir,{recursive:true});
-      fs.writeFileSync(dir+'/'+chosen.id+'.json',JSON.stringify(chosen,null,2)+'\n',{flag:'wx'});
-      console.log('Fallback queued:',chosen.id,chosen.sources[0].url);
-    }else console.log('No new eligible verified numbered patch; successful Steam feeds:',good,'of',APPS.length,'candidates before deduplication:',candidates.length);
+    const eligible=candidates.filter(a=>a.title.length<=180&&!duplicate(a,articles)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+    let queued=false;
+    for(const chosen of eligible.slice(0,3)){
+      try{
+        const wanted=exactSteamId(chosen.sources[0].url);
+        const page=await fetch(chosen.sources[0].url,{signal:AbortSignal.timeout(15000),redirect:'follow'});
+        const got=exactSteamId(page.url);
+        await page.body?.cancel();
+        if(!page.ok||!got||wanted.gid!==got.gid)throw Error('Official event link could not be confirmed: HTTP '+page.status);
+        fs.mkdirSync(dir,{recursive:true});
+        fs.writeFileSync(dir+'/'+chosen.id+'.json',JSON.stringify(chosen,null,2)+'\n',{flag:'wx'});
+        console.log('Fallback queued:',chosen.id,chosen.sources[0].url);
+        queued=true;break;
+      }catch(e){console.log('::warning::Official event check for '+chosen.id+': '+String(e.message).replace(/[\r\n]/g,' '));}
+    }
+    if(!queued&&eligible.length)throw Error('No eligible candidate public event URL could be verified');
+    if(!queued)console.log('No new eligible verified numbered patch; successful Steam feeds:',good,'of',APPS.length,'candidates before deduplication:',candidates.length);
   }
 }
