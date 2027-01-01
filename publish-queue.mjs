@@ -111,8 +111,13 @@ try {
     if(!release.files['sitemap.xml']?.includes(href)||
        !release.files['_pages/category/news.html']?.includes(href))fail('News missing from sitemap or news feed: '+id);
   }
+  // Small read-only index for scheduled editors; keep it in the same validated commit.
+  const lookup={schema:1,version:feed.version,articles:feed.snapshot.articles.map(a=>({id:a.id,cat:a.cat,date:a.date,title:a.title,...(a.cat==='news'?{sources:(a.sources??[]).map(s=>s.url)}:{})})),fixedGuideIds:feed.guides.map(g=>g.id)};
+  const lookupPath=path.resolve(tempDir,'news-index.json');
+  fs.writeFileSync(lookupPath,JSON.stringify(lookup)+'\n');
   if(added.length) fs.renameSync(candidate,'editorial.json');
   fs.renameSync(output,'release.json');
+  fs.renameSync(lookupPath,'news-index.json');
   for(const f of consumed)fs.unlinkSync(f);
   console.log('MGGA version:',feed.version,'added:',added.length,'articles:',finalIds.size,'fixed guides:',fixedIds.size);
   for(const id of added)console.log('Published ID:',id);
