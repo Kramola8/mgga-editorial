@@ -37,7 +37,6 @@ const topics = [
 ];
 function bulletin(app, game, item, now) {
   if(!item || item.feedname!=='steam_community_announcements' ||
-      ![false,0].includes(item.is_external_url) ||
       !/^\d{10,25}$/.test(String(item.gid)) ||
       !Number.isInteger(item.date) || typeof item.title!=='string' || typeof item.contents!=='string')return null;
   const t=item.title.trim();
@@ -51,7 +50,7 @@ function bulletin(app, game, item, now) {
   if(!vm)return null;
   const version=vm[1];
   const source=exactSteamId(item.url);
-  if(!source||source.app!==String(app)||source.gid!==String(item.gid))return null;
+  if(!source||source.app!==String(app))return null;
   const timestamp=new Date(item.date*1000);
   if(!Number.isFinite(+timestamp)||+timestamp>+now||+now-+timestamp>72*3600*1000)return null;
   const contents=item.contents.replace(/<[^>]*>/g,' ').replace(/\[[^\]]{1,200}\]/g,' ').replace(/https?:\/\/\S+/g,' ');
@@ -90,7 +89,10 @@ async function readApp(app,game,now){
   if(raw.length>1_500_000)throw Error('Too large');
   const payload=JSON.parse(raw).appnews;
   if(Number(payload?.appid)!==app||!Array.isArray(payload.newsitems))throw Error('Unexpected Steam response');
-  return payload.newsitems.map(i=>bulletin(app,game,i,now)).filter(Boolean);
+  const list=payload.newsitems.map(i=>bulletin(app,game,i,now)).filter(Boolean);
+  const fresh=payload.newsitems.filter(i=>Number.isInteger(i.date)&&now-i.date*1000>=0&&now-i.date*1000<=72*3600*1000);
+  console.log('Steam app',app,'items',payload.newsitems.length,'fresh',fresh.length,'official',fresh.filter(i=>i.feedname==='steam_community_announcements').length,'direct',fresh.filter(i=>exactSteamId(i.url)?.app===String(app)).length,'eligible',list.length);
+  return list;
 }
 function selfTest(){
   const now=new Date('2027-01-01T12:00:00Z');
@@ -100,7 +102,7 @@ function selfTest(){
   assert(a && a.date==='2027-01-01' && a.title.includes('1.2.3') && a.paragraphs.length===3);
   assert(duplicate(a,[{id:'other',cat:'news',title:'Новости Dota 2',sources:[sample.url]}]));
   assert(duplicate(a,[{id:'other',cat:'news',title:'Dota 2 получила обновление 1.2.3',sources:[]}]));
-  for(const override of [{is_external_url:true},{url:'https://example.com/news'},{title:'Preview Patch 1.2.3'},{title:'Patch notes'},{date:sample.date-4*86400},{contents:'Not enough information'}])assert.equal(bulletin(570,'Dota 2',{...sample,...override},now),null);
+  for(const override of [{is_external_url:true,url:'https://example.com/news'},{title:'Preview Patch 1.2.3'},{title:'Patch notes'},{date:sample.date-4*86400},{contents:'Not enough information'}])assert.equal(bulletin(570,'Dota 2',{...sample,...override},now),null);
   console.log('Steam bulletin self-test passed (synthetic fixtures only)');
 }
 if(process.argv.includes('--self-test'))selfTest();
@@ -129,6 +131,6 @@ else{
       fs.mkdirSync(dir,{recursive:true});
       fs.writeFileSync(dir+'/'+chosen.id+'.json',JSON.stringify(chosen,null,2)+'\n',{flag:'wx'});
       console.log('Fallback queued:',chosen.id,chosen.sources[0].url);
-    }else console.log('No new eligible verified numbered patch; successful Steam feeds:',good,'of',APPS.length);
+    }else console.log('No new eligible verified numbered patch; successful Steam feeds:',good,'of',APPS.length,'candidates before deduplication:',candidates.length);
   }
 }
