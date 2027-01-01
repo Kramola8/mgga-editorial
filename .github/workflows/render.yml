@@ -7,6 +7,7 @@ on:
       - calendar.json
       - render.mjs
       - publish-queue.mjs
+      - auto-news.mjs
       - 'news-inbox/**'
       - .github/workflows/render.yml
   workflow_dispatch:
@@ -26,16 +27,25 @@ jobs:
       - name: Merge checked news and generate validated public edition
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN_NEWS_FALLBACK: ${{ github.event_name != 'push' || contains(github.event.head_commit.modified, '.github/workflows/render.yml') }}
         shell: bash
         run: |
           set -euo pipefail
           gh auth setup-git
           for attempt in 1 2 3; do
             rm -rf magazine
+            rm -f fallback-failed
             git clone --depth=1 --branch main https://github.com/Kramola8/mgga-editorial.git magazine
             (
               cd magazine
               node --version
+              if [[ "$RUN_NEWS_FALLBACK" == 'true' ]]; then
+                node auto-news.mjs --self-test
+                if ! node auto-news.mjs; then
+                  echo '::error::Independent news fallback failed; existing editorial queue will still be rendered'
+                  touch ../fallback-failed
+                fi
+              fi
               node publish-queue.mjs
               git add -- editorial.json release.json news-index.json
               if [ -d news-inbox ]; then
@@ -51,6 +61,7 @@ jobs:
             )
             if (cd magazine && git push origin HEAD:main); then
               echo 'Edition commit confirmed'
+              if [ -f fallback-failed ]; then exit 1; fi
               exit 0
             fi
             echo "::warning::Push rejected or failed, attempt $attempt of 3; will retry from fresh main"
