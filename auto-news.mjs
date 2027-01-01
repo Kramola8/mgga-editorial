@@ -9,7 +9,7 @@ const APPS = [
   [2379780,'Balatro'],[1145360,'Hades'],[1145350,'Hades II'],
   [1868140,'DAVE THE DIVER'],[753640,'Outer Wilds'],[582660,'Black Desert'],
   [2186680,'Warhammer 40,000: Rogue Trader'],[2767030,'Marvel Rivals'],
-  [238960,'Path of Exile'],[1422450,'Deadlock']
+  [238960,'Path of Exile'],[1422450,'Deadlock'],[4009490,'Arctic Drive']
 ];
 const date = d => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 const mention = d => new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'long',year:'numeric'}).format(d);
@@ -46,7 +46,8 @@ function bulletin(app, game, item, now) {
   if(/\b(preview|beta|test|upcoming|roadmap|coming|teaser|planned|maintenance|delay|trailer|devlog|sale|discount)\b/i.test(t))return null;
   // Require a specific version, not vague promotional updates or an inferred release date.
   const vm=t.match(/\b(?:patch(?:\s+notes)?|hotfix|update|version)\s*(?:#|v(?:ersion)?\.?\s*)?(\d{1,4}(?:\.\d{1,6}){1,4}[a-z]?)\b/i)
-    ||t.match(/\bv(\d{1,4}(?:\.\d{1,6}){1,4}[a-z]?)\b/i);
+    ||t.match(/\bv(\d{1,4}(?:\.\d{1,6}){1,4}[a-z]?)\b/i)
+    ||t.match(/\b(\d{1,4}(?:\.\d{1,6}){1,4}[a-z]?)\s+(?:patch|hotfix|update)\b/i);
   if(!vm)return null;
   const version=vm[1];
   const source=exactSteamId(item.url);
@@ -95,6 +96,7 @@ function selfTest(){
   const now=new Date('2027-01-01T12:00:00Z');
   const sample={gid:'661629802033188442',feedname:'steam_community_announcements',is_external_url:false,date:Math.floor(+now/1000)-60,title:'Patch 1.2.3',url:'https://steamcommunity.com/games/570/announcements/detail/661629802033188442',contents:'Fixed a number of crash and stability issues. Improved matchmaking and addressed interface issues in menus.'};
   const a=bulletin(570,'Dota 2',sample,now);
+  assert(bulletin(570,'Dota 2',{...sample,title:'1.2.3 Hotfix'},now));
   assert(a && a.date==='2027-01-01' && a.title.includes('1.2.3') && a.paragraphs.length===3);
   assert(duplicate(a,[{id:'other',cat:'news',title:'Новости Dota 2',sources:[sample.url]}]));
   assert(duplicate(a,[{id:'other',cat:'news',title:'Dota 2 получила обновление 1.2.3',sources:[]}]));
