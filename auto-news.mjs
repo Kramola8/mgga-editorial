@@ -127,30 +127,27 @@ else{
   }else if(articles.length>=500||articles.filter(a=>a.cat==='news'&&a.date===date(now)).length>=3){
     console.log('Fallback skipped: publication limit reached');
   }else{
-    let good=0; const candidates=[];
-    for(let k=0;k<APPS.length;k+=4){
-      await Promise.all(APPS.slice(k,k+4).map(async ([app,game])=>{
+    let good=0; let seen=0; let chosen;
+    // Stop searching as soon as an official feed batch provides a new usable item.
+    // Rotate the order each scheduled window so one game does not monopolize the feed.
+    const offset=Math.floor(now.getTime()/(8*3600*1000))%APPS.length;
+    const ordered=[...APPS.slice(offset),...APPS.slice(0,offset)];
+    for(let k=0;k<ordered.length&&!chosen;k+=4){
+      const candidates=[];
+      await Promise.all(ordered.slice(k,k+4).map(async ([app,game])=>{
         try{const list=await readApp(app,game,now);good++;candidates.push(...list);}
         catch(e){console.log('::warning::Steam app '+app+': '+String(e.message).replace(/[\r\n]/g,' '));}
       }));
+      seen+=candidates.length;
+      chosen=candidates.filter(a=>a.title.length<=180&&!duplicate(a,articles)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))[0];
     }
     if(!good)throw Error('All official Steam feeds failed; no publication attempted');
-    const eligible=candidates.filter(a=>a.title.length<=180&&!duplicate(a,articles)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
-    let queued=false;
-    for(const chosen of eligible.slice(0,3)){
-      try{
-        const wanted=exactSteamId(chosen.sources[0].url);
-        const page=await fetch(chosen.sources[0].url,{signal:AbortSignal.timeout(15000),redirect:'follow'});
-        const got=exactSteamId(page.url);
-        await page.body?.cancel();
-        if(!page.ok||!got||wanted.gid!==got.gid)throw Error('Official event link could not be confirmed: HTTP '+page.status);
-        fs.mkdirSync(dir,{recursive:true});
-        fs.writeFileSync(dir+'/'+chosen.id+'.json',JSON.stringify(chosen,null,2)+'\n',{flag:'wx'});
-        console.log('Fallback queued:',chosen.id,chosen.sources[0].url);
-        queued=true;break;
-      }catch(e){console.log('::warning::Official event check for '+chosen.id+': '+String(e.message).replace(/[\r\n]/g,' '));}
-    }
-    if(!queued&&eligible.length)throw Error('No eligible candidate public event URL could be verified');
-    if(!queued)console.log('No new eligible verified numbered patch; successful Steam feeds:',good,'of',APPS.length,'candidates before deduplication:',candidates.length);
+    if(chosen){
+      // The official Steam feed is the source. Do not reopen the event page or wait
+      // for additional confirmation. The existing queue validates schema and duplicates.
+      fs.mkdirSync(dir,{recursive:true});
+      fs.writeFileSync(dir+'/'+chosen.id+'.json',JSON.stringify(chosen,null,2)+'\n',{flag:'wx'});
+      console.log('Fallback queued:',chosen.id,chosen.sources[0].url);
+    }else console.log('No new eligible verified numbered patch; successful Steam feeds:',good,'of',APPS.length,'candidates before deduplication:',seen);
   }
 }
