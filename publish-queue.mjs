@@ -31,6 +31,17 @@ const normUrl = s => {
   for(const k of [...u.searchParams.keys()]) if(k.startsWith('utm_')) u.searchParams.delete(k);
   u.searchParams.sort(); return u.href.replace(/\/$/,'');
 };
+// A rolling Steam feed can contain many different announcements. Only event URLs are unique.
+const recurringSteamFeed = raw => {
+  try {
+    const u = new URL(raw);
+    if(u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+    return (u.hostname === 'store.steampowered.com' &&
+      /^\/(?:updated\/all|oldnews|news\/app\/\d+)\/?$/.test(u.pathname)) ||
+      (u.hostname === 'steamcommunity.com' &&
+      /^\/(?:app\/\d+\/allnews|games\/\d+\/announcements)\/?$/.test(u.pathname));
+  } catch { return false; }
+};
 const decode = file => {
   const env = read(file);
   const b = Buffer.from(env.bundle,'base64');
@@ -70,7 +81,7 @@ for(const file of files){
     if(fixedIds.has(article.id)||releasedIds.has(article.id))fail('Article ID already in published catalog');
     const age=(Date.parse(today+'T00:00:00Z')-Date.parse(article.date+'T00:00:00Z'))/86400000;
     if(age<0||age>3)fail('News date outside 0–3 day publication window');
-    const urls=new Set(article.sources.map(s=>normUrl(s.url)));
+    const urls=new Set(article.sources.filter(s=>!recurringSteamFeed(s.url)).map(s=>normUrl(s.url)));
     const duplicate=feed.snapshot.articles.find(a=>normTitle(a.title)===normTitle(article.title) ||
       (a.cat==='news' && a.sources?.some(s=>urls.has(normUrl(s.url)))));
     if(duplicate)fail('Possible duplicate of '+duplicate.id);
